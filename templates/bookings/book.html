@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirm appointment — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap form-page" id="view-book">
+  <div class="form-card">
+    <a class="textbtn back-link" id="book-back" href="/find-doctor/">← Back to doctors</a>
+    <h1>Confirm appointment</h1>
+    <div class="summary-box" id="book-summary">Loading slot details…</div>
+
+    <form id="confirm-form">
+      <div class="field">
+        <label for="c-reason">Reason for visit (optional)</label>
+        <textarea id="c-reason" rows="3" maxlength="300" placeholder="Briefly describe your symptoms or reason for visiting"></textarea>
+      </div>
+      <p class="err" id="confirm-err" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn sm" id="confirm-ok">Confirm booking</button>
+        <a class="btn line sm" id="confirm-cancel" href="/find-doctor/">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/bookings.js' %}"></script>
+{% endblock %}

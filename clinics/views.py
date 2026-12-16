@@ -4,8 +4,8 @@ from .models import Clinic, Doctor, DoctorClinic, Specialty, ClinicHoliday, Leav
 from .serializers import (ClinicSerializer, DoctorClinicSerializer,DoctorSerializer, SpecialtySerializer, ClinicHolidaySerializer, LeaveSerializer,ScheduleSerializer, SlotSerializer, DoctorSearchSerializer)
 from django.utils import timezone
 from rest_framework.permissions import AllowAny
-from django.db.models import OuterRef, Q, Subquery
 from .permissions import ClinicScopedMixin, PlatformAdminWrite
+from django.db.models import F, OuterRef, Q, Subquery
 
 # Create your views here.
 class SpecialtyViewSet(viewsets.ModelViewSet):
@@ -89,28 +89,32 @@ class SlotViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class DoctorSearchView(generics.ListAPIView):
-    """Doctors across all clinics, sorted by earliest available slot.
-
-    Query params: specialty, city, q (doctor name), clinic (id).
-    """
     permission_classes = [AllowAny]
     serializer_class = DoctorSearchSerializer
 
     def get_queryset(self):
-        first_open = Slot.objects.filter(
-            doctor_clinic=OuterRef("pk"),
-            status=Slot.Status.AVAILABLE,
-            start__gt=timezone.now(),
-        ).order_by("start")
-
-        qs = (DoctorClinic.objects
-              .select_related("doctor__user", "doctor__specialty", "clinic")
-              .filter(clinic__is_active=True)
-              .annotate(earliest_slot_id=Subquery(first_open.values("id")[:1]),
-                        earliest=Subquery(first_open.values("start")[:1]))
-              .filter(earliest_slot_id__isnull=False))
-
         p = self.request.query_params
+        slot_filters = {
+            "doctor_clinic": OuterRef("pk"),
+            "status": Slot.Status.AVAILABLE,
+            "start__gt": timezone.now(),
+        }
+        if p.get("date"):
+            slot_filters["start__date"] = p["date"]
+
+        first_open = Slot.objects.filter(**slot_filters).order_by("start")
+
+        qs = (
+            DoctorClinic.objects
+            .select_related("doctor__user", "doctor__specialty", "clinic")
+            .filter(clinic__is_active=True)
+            .annotate(
+                earliest_slot_id=Subquery(first_open.values("id")[:1]),
+                earliest=Subquery(first_open.values("start")[:1]),
+            )
+        )
+        if p.get("all") != "1":
+            qs = qs.filter(earliest_slot_id__isnull=False)
         if p.get("specialty"):
             qs = qs.filter(doctor__specialty__name__icontains=p["specialty"])
         if p.get("city"):
@@ -118,7 +122,8 @@ class DoctorSearchView(generics.ListAPIView):
         if p.get("clinic"):
             qs = qs.filter(clinic_id=p["clinic"])
         if p.get("q"):
-            qs = qs.filter(Q(doctor__user__first_name__icontains=p["q"]) |
-                           Q(doctor__user__last_name__icontains=p["q"]))
-
-        return qs.order_by("earliest")
+            qs = qs.filter(
+                Q(doctor__user__first_name__icontains=p["q"]) |
+                Q(doctor__user__last_name__icontains=p["q"])
+            )
+        return qs.order_by(F("earliest").asc(nulls_last=True))

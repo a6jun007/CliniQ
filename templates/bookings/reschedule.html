@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reschedule appointment — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap form-page" id="view-resched">
+  <div class="form-card wide">
+    <a class="textbtn back-link" id="resched-back" href="/appointments/">← Back to appointments</a>
+    <h1>Reschedule appointment</h1>
+    <div class="summary-box" id="resched-summary">Loading appointment…</div>
+    <p class="meta">Select an open time slot below to move your visit:</p>
+    <div id="resched-slots"></div>
+    <p class="err" id="resched-err" role="alert"></p>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/bookings.js' %}"></script>
+{% endblock %}

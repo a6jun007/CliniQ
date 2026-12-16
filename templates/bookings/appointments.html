@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My appointments — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap mine-page" id="view-mine">
+  <a class="textbtn back-link" href="/">← Back to home</a>
+  <h2>My appointments</h2>
+  <div class="list" id="mine"></div>
+  <p><button class="btn line" id="more-mine" hidden>Show more appointments</button></p>
+  <h2 class="sec">My waitlist</h2>
+  <div class="list" id="wait"></div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/bookings.js' %}"></script>
+{% endblock %}

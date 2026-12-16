@@ -15,9 +15,12 @@ class ClinicSerializer(serializers.ModelSerializer):
 
 
 class DoctorSerializer(serializers.ModelSerializer):
+    display_name = serializers.CharField(read_only=True)
+    specialty_name = serializers.CharField(source="specialty.name", read_only=True)
+
     class Meta:
         model = Doctor
-        fields = "__all__"
+        fields = ["id", "user", "display_name", "specialty", "specialty_name", "qualification"]
 
 
 class DoctorClinicSerializer(serializers.ModelSerializer):

@@ -1,30 +1,18 @@
-"""
-URL configuration for CliniQ project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
 from django.views.generic import TemplateView
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 urlpatterns = [
-    path("", TemplateView.as_view(template_name="index.html")),
-    path('admin/', admin.site.urls),
-    path('api/', include("accounts.urls")),
+    path("admin/", admin.site.urls),
+    path("api/", include("accounts.urls")),
     path("api/", include("clinics.urls")),
     path("api/", include("bookings.urls")),
-    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    path("", TemplateView.as_view(template_name="clinics/home.html"), name="home"),
+    path("find-doctor/", TemplateView.as_view(template_name="clinics/find_doctor.html"), name="find-doctor"),
+    path("manage/", TemplateView.as_view(template_name="clinics/manage.html"), name="manage"),
+    path("appointments/", TemplateView.as_view(template_name="bookings/appointments.html"), name="appointments"),
+    path("book/", TemplateView.as_view(template_name="bookings/book.html"), name="book"),
+    path("reschedule/", TemplateView.as_view(template_name="bookings/reschedule.html"), name="reschedule"),
+    path("waitlist/", TemplateView.as_view(template_name="bookings/waitlist.html"), name="waitlist"),
+    path("login/", TemplateView.as_view(template_name="accounts/login.html"), name="login"),
 ]

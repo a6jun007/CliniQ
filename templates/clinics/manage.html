@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Manage — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap mine-page" id="view-manage">
+  <div class="manage-head">
+    <div>
+      <a class="textbtn back-link" href="/">← Back to home</a>
+      <h2>Clinic &amp; Network Portal</h2>
+      <p class="meta" id="manage-role-label"></p>
+    </div>
+    <button class="btn sm" id="manage-add" hidden>+ Add</button>
+  </div>
+
+  <div class="tabs" id="manage-tabs" role="tablist"></div>
+
+  <section class="form-card wide inline-panel" id="crud-panel" hidden>
+    <h3 id="crud-title">Manage</h3>
+    <form id="crud-form">
+      <div id="crud-fields"></div>
+      <p class="err" id="crud-err" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn sm" id="crud-save">Save</button>
+        <button type="button" class="btn line sm" id="crud-cancel">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="toolbar" id="manage-toolbar" hidden></div>
+  <div class="list" id="manage-list" aria-live="polite"></div>
+  <p><button class="btn line" id="more-manage" hidden>Show more</button></p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/clinics.js' %}"></script>
+{% endblock %}

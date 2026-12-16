@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Find a doctor — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap find-page" id="view-find">
+  <div class="find-top">
+    <a class="textbtn back-link" href="/">← Back to home</a>
+    <h1>Find a doctor</h1>
+    <p class="meta">Customize your search by doctor name, specialty, location, preferred date, or consultation fee.</p>
+  </div>
+
+  <form class="search-panel" id="full-filters">
+    <div class="search-grid">
+      <div class="sfield">
+        <label for="s-q">Doctor name</label>
+        <input id="s-q" type="search" placeholder="Search by first or last name">
+      </div>
+      <div class="sfield">
+        <label for="s-specialty">Specialty</label>
+        <select id="s-specialty"><option value="">All specialties</option></select>
+      </div>
+      <div class="sfield">
+        <label for="s-city">City</label>
+        <select id="s-city"><option value="">All cities</option></select>
+      </div>
+      <div class="sfield">
+        <label for="s-clinic">Clinic</label>
+        <select id="s-clinic"><option value="">All clinics</option></select>
+      </div>
+      <div class="sfield">
+        <label for="s-date">Preferred date</label>
+        <input id="s-date" type="date">
+      </div>
+      <div class="sfield">
+        <label for="s-fee">Max consultation fee (₹)</label>
+        <select id="s-fee">
+          <option value="">Any fee</option>
+          <option value="300">Up to ₹300</option>
+          <option value="500">Up to ₹500</option>
+          <option value="800">Up to ₹800</option>
+          <option value="1000">Up to ₹1,000</option>
+          <option value="1500">Up to ₹1,500</option>
+        </select>
+      </div>
+      <div class="sfield">
+        <label for="s-sort">Sort results by</label>
+        <select id="s-sort">
+          <option value="earliest">Earliest available slot</option>
+          <option value="fee_asc">Fee: Low to high</option>
+          <option value="fee_desc">Fee: High to low</option>
+          <option value="name_asc">Doctor name: A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="search-sub">
+      <div class="quick-days" role="group" aria-label="Quick date selection">
+        <span class="meta">Quick date:</span>
+        <button type="button" class="pill active" data-day="any">Any day</button>
+        <button type="button" class="pill" data-day="today">Today</button>
+        <button type="button" class="pill" data-day="tomorrow">Tomorrow</button>
+      </div>
+      <label class="chk-inline"><input type="checkbox" id="s-all"> Include fully booked doctors (join waitlist)</label>
+    </div>
+
+    <div class="search-actions">
+      <button type="submit" class="btn sm">Search doctors</button>
+      <button type="button" class="btn line sm" id="s-reset">Reset all filters</button>
+    </div>
+  </form>
+
+  <div class="results-bar">
+    <h2 id="find-heading">Available doctors</h2>
+    <span class="meta" id="find-count"></span>
+  </div>
+  <div class="active-tags" id="find-tags"></div>
+  <div class="list" id="find-results" aria-live="polite"></div>
+  <p><button class="btn line" id="find-more" hidden>Show more doctors</button></p>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/clinics.js' %}"></script>
+{% endblock %}

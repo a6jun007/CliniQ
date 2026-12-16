@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Join waitlist — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap form-page" id="view-wl">
+  <div class="form-card">
+    <a class="textbtn back-link" href="/find-doctor/">← Back to doctors</a>
+    <h1>Join the waitlist</h1>
+    <div class="summary-box" id="wl-summary"></div>
+
+    <form id="wl-form">
+      <div class="field">
+        <label for="wl-date">Preferred day</label>
+        <input id="wl-date" type="date" required>
+      </div>
+      <p class="err" id="wl-err" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn sm" id="wl-submit">Join waitlist</button>
+        <a class="btn line sm" href="/find-doctor/">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/bookings.js' %}"></script>
+{% endblock %}

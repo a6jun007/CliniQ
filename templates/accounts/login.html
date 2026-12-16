@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Log in — CliniQ{% endblock %}
+
+{% block content %}
+<main class="wrap form-page" id="view-auth">
+  <div class="form-card">
+    <a class="textbtn back-link" href="/">← Back to home</a>
+    <h1 id="auth-title">Log in</h1>
+    <p class="meta" id="auth-sub">Sign in to book appointments or manage your visits.</p>
+
+    <form id="auth-form">
+      <div class="field"><label for="a-user">Username</label><input id="a-user" required autocomplete="username"></div>
+      <div class="field"><label for="a-pass">Password</label><input id="a-pass" type="password" required autocomplete="current-password"></div>
+      <div id="reg-fields" hidden>
+        <div class="field"><label for="a-first">First name</label><input id="a-first"></div>
+        <div class="field"><label for="a-last">Last name</label><input id="a-last"></div>
+        <div class="field"><label for="a-email">Email</label><input id="a-email" type="email"></div>
+        <div class="field"><label for="a-phone">Phone</label><input id="a-phone" inputmode="tel"></div>
+      </div>
+      <p class="err" id="auth-err" role="alert"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn sm" id="auth-submit">Log in</button>
+        <button type="button" class="link" id="auth-switch">Create an account</button>
+      </div>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/accounts.js' %}"></script>
+{% endblock %}
