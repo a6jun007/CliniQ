@@ -368,7 +368,15 @@ async function renderManageList(append = false) {
 }
 
 function renderManageRow(tab, item) {
-  if (tab === "queue") return appointmentCard(item, true, () => renderManageList());
+  if (tab === "queue") {
+    return appointmentCard(
+      item,
+      true,
+      () => renderManageList(),
+      appt => openVisitNotePanel(appt),
+      appt => openVitalsPanel(appt)
+    );
+  }
 
   const canEdit = {
     schedules: isClinicOrPlatformAdmin(),
@@ -463,6 +471,104 @@ function selectInput(name, options, currentVal) {
   );
 }
 
+function openVitalsPanel(appt) {
+  crudContext = { tab: "vitals", item: appt };
+  const box = $("#crud-fields");
+  box.replaceChildren();
+  $("#crud-err").textContent = "";
+  const patientLabel = appt.patient_name || `Patient #${appt.patient}`;
+  $("#crud-title").textContent = `${appt.vitals ? "Edit" : "Record"} Check-In Vitals — ${patientLabel}`;
+
+  const intakeEl = renderIntakeBlock(appt.intake);
+  if (intakeEl) box.append(intakeEl);
+
+  box.append(
+    h("div", { class: "vitals-form-grid" },
+      fieldRow("Blood pressure (mmHg)", h("input", {
+        name: "blood_pressure",
+        placeholder: "e.g. 120/80",
+        value: appt.vitals?.blood_pressure || "",
+      })),
+      fieldRow("Temperature (°F)", h("input", {
+        type: "number",
+        step: "0.1",
+        min: "90",
+        max: "110",
+        name: "temperature",
+        placeholder: "e.g. 98.6",
+        value: appt.vitals?.temperature ?? "",
+      })),
+      fieldRow("Pulse (bpm)", h("input", {
+        type: "number",
+        min: "30",
+        max: "250",
+        name: "pulse",
+        placeholder: "e.g. 76",
+        value: appt.vitals?.pulse ?? "",
+      })),
+      fieldRow("Weight (kg)", h("input", {
+        type: "number",
+        step: "0.01",
+        min: "0.5",
+        max: "500",
+        name: "weight",
+        placeholder: "e.g. 68.5",
+        value: appt.vitals?.weight ?? "",
+      }))
+    )
+  );
+
+  const panel = $("#crud-panel");
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function openVisitNotePanel(appt) {
+  crudContext = { tab: "visit_note", item: appt };
+  const box = $("#crud-fields");
+  box.replaceChildren();
+  const intakeEl = renderIntakeBlock(appt.intake);
+  const vitalsEl = renderVitalsBlock(appt.vitals);
+  if (intakeEl || vitalsEl) {
+    box.append(
+      h("div", { class: "triage-context" },
+        h("div", { class: "box-label" }, "Triage context"),
+        intakeEl,
+        vitalsEl
+      )
+    );
+  }
+  $("#crud-err").textContent = "";
+  const patientLabel = appt.patient_name || `Patient #${appt.patient}`;
+  $("#crud-title").textContent = `${appt.visit_note ? "Edit" : "Add"} Visit Note — ${patientLabel}`;
+
+  box.append(
+    fieldRow("Diagnosis", h("textarea", {
+      name: "diagnosis",
+      rows: 2,
+      required: true,
+      placeholder: "Primary clinical findings or diagnosis",
+    }, appt.visit_note?.diagnosis || "")),
+    fieldRow("Prescription & Advice (optional)", h("textarea", {
+      name: "prescription",
+      rows: 3,
+      placeholder: "Medications, dosage, and care instructions",
+    }, appt.visit_note?.prescription || "")),
+    fieldRow("Follow-up after (days, optional)", h("input", {
+      type: "number",
+      min: "1",
+      max: "365",
+      name: "follow_up_days",
+      placeholder: "e.g. 7",
+      value: appt.visit_note?.follow_up_days ?? "",
+    }))
+  );
+
+  const panel = $("#crud-panel");
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function openCrudPanel(tab, item) {
   crudContext = { tab, item };
   const box = $("#crud-fields");
@@ -545,6 +651,29 @@ async function initManagePage() {
     ["user", "specialty", "doctor", "clinic", "doctor_clinic", "weekday", "slot_minutes"].forEach(k => {
       if (body[k] !== undefined && body[k] !== "") body[k] = Number(body[k]);
     });
+
+    if (tab === "visit_note") {
+  const payload = {
+    diagnosis: body.diagnosis || "",
+    prescription: body.prescription || "",
+    follow_up_days: body.follow_up_days ? Number(body.follow_up_days) : null,
+  };
+  const saveBtn = $("#crud-save");
+  saveBtn.disabled = true;
+  const { ok, data } = await api(`/appointments/${item.id}/complete/`, {
+    method: "POST",
+    body: payload,
+  });
+  saveBtn.disabled = false;
+  if (ok) {
+    closeCrudPanel();
+    toast("Visit completed and note saved.");
+    renderManageList();
+  } else {
+    $("#crud-err").textContent = errText(data);
+  }
+  return;
+}
 
     const basePaths = {
       specialties: "/specialties/",

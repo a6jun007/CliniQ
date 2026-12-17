@@ -232,3 +232,68 @@ a.brand,a.btn,a.textbtn{text-decoration:none}
 
 @media(max-width:960px){.search-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.search-grid{grid-template-columns:1fr}}
+
+/* visit lifecycle badges & prescription block */
+.status.checked_in{background:#fef3c7;color:#92400e}
+.status.completed{background:#e0f2fe;color:#075985}
+.status.no_show{background:#fee2e2;color:#991b1b}
+.visit-note{margin-top:12px;padding:12px 14px;background:var(--bg);border-left:3px solid var(--green);border-radius:8px;font-size:14px;line-height:1.55}
+.visit-note .vn-row + .vn-row{margin-top:4px}
+
+.visual{position:relative;min-height:380px;overflow:hidden}
+.visual .photo{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.visual::after{content:"";position:absolute;inset:auto 0 0 0;height:105px;background:linear-gradient(to top,rgba(15,42,36,.22),transparent);pointer-events:none}
+.visual .hcard{z-index:2}
+
+/* pre-visit intake & check-in vitals */
+.intake-section{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.intake-section legend{font-weight:700;font-size:14px;padding:0 6px;color:var(--ink)}
+.intake-section > .meta{margin:0 0 12px;font-size:13px}
+.spec-intake-title{font-size:13px;font-weight:700;color:var(--green-d);margin:14px 0 8px}
+
+.box-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.intake-box,.vitals-box{margin-top:10px;padding:11px 14px;background:var(--bg);border-radius:8px;font-size:14px;line-height:1.5}
+.intake-box{border-left:3px solid #64748b}
+.vitals-box{border-left:3px solid #d97706}
+.intake-box .vn-row + .vn-row{margin-top:3px}
+.vitals-grid{display:flex;flex-wrap:wrap;gap:8px}
+.vital-chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+.vitals-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.triage-context{background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px}
+.triage-context .intake-box,.triage-context .vitals-box{margin-top:6px}
+
+@media(max-width:560px){.vitals-form-grid{grid-template-columns:1fr}}
+
+/* single-screen 2-column booking layout (/book/) */
+.book-page{padding:10px 0 36px}
+.form-card.book-card{max-width:960px;padding:22px 26px}
+.book-head{margin-bottom:14px}
+.book-head .back-link{margin-bottom:2px;font-size:14px}
+.book-head h1{font-size:clamp(24px,3vw,30px);margin:0}
+
+.book-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:start}
+.book-card .summary-box{margin:0 0 14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.book-card .field{margin-bottom:12px}
+.book-card .field:last-child{margin-bottom:0}
+.book-card label{font-size:13px;margin-bottom:4px}
+.book-card input,.book-card textarea{padding:9px 11px;font-size:14px}
+.book-card textarea{resize:vertical;min-height:60px}
+
+.book-intake{margin:0;padding:14px 16px}
+.book-intake > .meta{margin:0 0 10px;font-size:13px}
+.intake-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#specialty-intake-fields:not(:empty){display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:10px}
+#specialty-intake-fields .spec-intake-title{grid-column:1 / -1;margin:4px 0 0}
+
+.book-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.book-footer .err{margin:0;flex:1;min-width:180px}
+.book-footer .form-actions{margin-top:0;gap:10px}
+
+@media(max-width:860px){
+  .book-grid{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:560px){
+  .form-card.book-card{padding:18px}
+  .intake-pair,#specialty-intake-fields:not(:empty){grid-template-columns:1fr}
+  .book-footer .form-actions{width:100%;justify-content:flex-end}
+}

@@ -6,6 +6,9 @@ class SpecialtySerializer(serializers.ModelSerializer):
     class Meta:
         model = Specialty
         fields = "__all__"
+        intake_questions = serializers.JSONField(
+            source="doctor_clinic.doctor.specialty.intake_questions", read_only=True
+        )
 
 
 class ClinicSerializer(serializers.ModelSerializer):
@@ -55,9 +58,24 @@ class ScheduleSerializer(serializers.ModelSerializer):
 
 
 class SlotSerializer(serializers.ModelSerializer):
+    specialty_name = serializers.CharField(
+        source="doctor_clinic.doctor.specialty.name", read_only=True
+    )
+    intake_questions = serializers.JSONField(
+        source="doctor_clinic.doctor.specialty.intake_questions", read_only=True
+    )
     class Meta:
         model = Slot
-        fields = "__all__"
+        fields = [
+            "id",
+            "doctor_clinic",
+            "start",
+            "end",
+            "status",
+            "specialty_name",
+            "intake_questions",
+        ]
+
 
 class DoctorSearchSerializer(serializers.ModelSerializer):
     doctor_name = serializers.CharField(source="doctor.display_name")

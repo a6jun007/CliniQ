@@ -4,21 +4,58 @@
 {% block title %}Confirm appointment — CliniQ{% endblock %}
 
 {% block content %}
-<main class="wrap form-page" id="view-book">
-  <div class="form-card">
-    <a class="textbtn back-link" id="book-back" href="/find-doctor/">← Back to doctors</a>
-    <h1>Confirm appointment</h1>
-    <div class="summary-box" id="book-summary">Loading slot details…</div>
+<main class="wrap form-page book-page" id="view-book">
+  <div class="form-card book-card">
+    <div class="book-head">
+      <div>
+        <a class="textbtn back-link" id="book-back" href="/find-doctor/">← Back to doctors</a>
+        <h1>Confirm appointment</h1>
+      </div>
+    </div>
 
     <form id="confirm-form">
-      <div class="field">
-        <label for="c-reason">Reason for visit (optional)</label>
-        <textarea id="c-reason" rows="3" maxlength="300" placeholder="Briefly describe your symptoms or reason for visiting"></textarea>
+      <div class="book-grid">
+        <!-- Left column: visit details + reason -->
+        <div class="book-col">
+          <div class="summary-box" id="book-summary">Loading slot details…</div>
+
+          <div class="field">
+            <label for="c-reason">Reason for visit (optional)</label>
+            <textarea id="c-reason" rows="3" maxlength="300" placeholder="Briefly describe your symptoms or reason for visiting"></textarea>
+          </div>
+        </div>
+
+        <!-- Right column: pre-visit intake checklist -->
+        <fieldset class="intake-section book-intake">
+          <legend>Pre-visit intake checklist (optional)</legend>
+          <p class="meta">Share triage details ahead of your visit to help the doctor prepare.</p>
+
+          <div class="field">
+            <label for="i-duration">Symptom duration</label>
+            <input id="i-duration" maxlength="120" placeholder="e.g. 3 days, 2 weeks">
+          </div>
+
+          <div class="intake-pair">
+            <div class="field">
+              <label for="i-allergies">Allergies</label>
+              <textarea id="i-allergies" rows="2" placeholder="Drug, food, or seasonal"></textarea>
+            </div>
+            <div class="field">
+              <label for="i-meds">Current medications</label>
+              <textarea id="i-meds" rows="2" placeholder="Meds or supplements"></textarea>
+            </div>
+          </div>
+
+          <div id="specialty-intake-fields"></div>
+        </fieldset>
       </div>
-      <p class="err" id="confirm-err" role="alert"></p>
-      <div class="form-actions">
-        <button type="submit" class="btn sm" id="confirm-ok">Confirm booking</button>
-        <a class="btn line sm" id="confirm-cancel" href="/find-doctor/">Cancel</a>
+
+      <div class="book-footer">
+        <p class="err" id="confirm-err" role="alert"></p>
+        <div class="form-actions">
+          <a class="btn line sm" id="confirm-cancel" href="/find-doctor/">Cancel</a>
+          <button type="submit" class="btn sm" id="confirm-ok">Confirm booking</button>
+        </div>
       </div>
     </form>
   </div>

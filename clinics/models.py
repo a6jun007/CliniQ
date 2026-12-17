@@ -4,6 +4,11 @@ from django.db import models
 
 class Specialty(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    intake_questions = models.JSONField(
+    default=list,
+    blank=True,
+    help_text='Optional list of specialty-specific intake prompts, e.g. ["Fever duration?", "Recent travel?"]',
+    )
 
     class Meta:
         verbose_name_plural = "specialties"

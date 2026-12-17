@@ -274,14 +274,105 @@ async function loadSlots(panel, r, path, pick) {
   }
 }
 
-function appointmentCard(a, showPatient, onRefresh) {
-  const canCancel = a.status === "booked" && new Date(a.start) > new Date();
+function renderVisitNoteBlock(note, showPatient, doctorNameText) {
+  if (!note) return null;
+  return h("div", { class: "visit-note" },
+    h("div", { class: "vn-row" }, h("strong", {}, "Diagnosis: "), note.diagnosis),
+    note.prescription && h("div", { class: "vn-row" }, h("strong", {}, "Prescription: "), note.prescription),
+    note.follow_up_days && h("div", { class: "vn-row" },
+      h("strong", {}, "Follow-up: "),
+      `Recommended in ${note.follow_up_days} day${note.follow_up_days === 1 ? "" : "s"}`,
+      !showPatient && " · ",
+      !showPatient && h("a", {
+        class: "link",
+        href: buildUrl("/find-doctor/", { q: doctorNameText }),
+      }, "Book follow-up")
+    )
+  );
+}
+
+function appointmentCard(a, showPatient, onRefresh, onOpenNote = null, onOpenVitals = null) {
+  const isBooked = a.status === "booked";
+  const isCheckedIn = a.status === "checked_in";
+  const isCompleted = a.status === "completed";
+  const isFuture = new Date(a.start) > new Date();
+
   const title = showPatient ? (a.patient_name || `Patient #${a.patient}`) : `Dr. ${a.doctor}`;
   const sub = showPatient
     ? `Dr. ${a.doctor} · ${a.clinic} · ${fmtDay(a.start)} at ${fmtTime(a.start)}`
     : `${a.clinic}, ${fmtDay(a.start)} at ${fmtTime(a.start)}`;
   const returnPath = showPatient ? "/manage/" : "/appointments/";
   const reschedHref = buildUrl("/reschedule/", { appointment: a.id, return: returnPath });
+
+  const postAction = async (endpoint, msg) => {
+    const res = await api(`/appointments/${a.id}/${endpoint}/`, { method: "POST" });
+    toast(res.ok ? msg : errText(res.data));
+    if (res.ok && onRefresh) onRefresh();
+    return res;
+  };
+
+  const actions = [];
+  if (showPatient) {
+    if (isBooked) {
+      actions.push(h("button", {
+        class: "btn sm",
+        onclick: async () => {
+          const res = await postAction("check-in", "Patient checked in.");
+          if (res.ok && onOpenVitals) onOpenVitals(res.data);
+        },
+      }, "Check in"));
+    }
+    if (isCheckedIn && onOpenVitals) {
+      actions.push(h("button", {
+        class: "btn sm",
+        onclick: () => onOpenVitals(a),
+      }, a.vitals ? "Edit Vitals" : "Record Vitals"));
+    }
+    if ((isBooked || isCheckedIn) && onOpenNote) {
+      actions.push(h("button", {
+        class: "btn line sm",
+        onclick: () => onOpenNote(a),
+      }, "Complete & Add Note"));
+    }
+    if (isCompleted && onOpenNote) {
+      actions.push(h("button", {
+        class: "btn line sm",
+        onclick: () => onOpenNote(a),
+      }, "Edit Visit Note"));
+    }
+    if (isBooked) {
+      actions.push(h("button", {
+        class: "btn line sm",
+        onclick: async () => {
+          if (!confirm("Mark this patient as a no-show?")) return;
+          await postAction("no-show", "Marked as no-show.");
+        },
+      }, "No-show"));
+    }
+    if (isBooked && isFuture) {
+      actions.push(
+        h("a", { class: "btn line sm", href: reschedHref }, "Reschedule"),
+        h("button", {
+          class: "btn warn sm",
+          onclick: async () => {
+            if (!confirm("Cancel this appointment?")) return;
+            await postAction("cancel", "Appointment cancelled.");
+          },
+        }, "Cancel")
+      );
+    }
+  } else if (isBooked && isFuture) {
+    actions.push(
+      h("a", { class: "btn line sm", href: reschedHref }, "Reschedule"),
+      h("button", {
+        class: "btn warn sm",
+        onclick: async () => {
+          if (!confirm("Cancel this appointment?")) return;
+          await postAction("cancel", "Appointment cancelled.");
+        },
+      }, "Cancel appointment")
+    );
+  }
 
   return h("article", { class: "row" },
     h("div", { class: "head" },
@@ -291,14 +382,10 @@ function appointmentCard(a, showPatient, onRefresh) {
         h("div", { class: "meta" }, sub),
         a.reason && h("div", { class: "meta" }, "Reason: " + a.reason)),
       h("span", { class: "status " + a.status }, a.status.replace("_", " "))),
-    canCancel && h("div", { class: "actions" },
-      h("a", { class: "btn line sm", href: reschedHref }, "Reschedule"),
-      h("button", { class: "btn warn sm", onclick: async () => {
-        if (!confirm("Cancel this appointment?")) return;
-        const res = await api(`/appointments/${a.id}/cancel/`, { method: "POST" });
-        toast(res.ok ? "Appointment cancelled." : errText(res.data));
-        if (onRefresh) onRefresh();
-      } }, "Cancel appointment"))
+    renderIntakeBlock(a.intake),
+    renderVitalsBlock(a.vitals),
+    renderVisitNoteBlock(a.visit_note, showPatient, a.doctor),
+    actions.length > 0 && h("div", { class: "actions" }, ...actions)
   );
 }
 
@@ -355,3 +442,41 @@ window.appReady = (async () => {
   await loadProfile();
   renderNav();
 })();
+
+function renderIntakeBlock(intake) {
+  if (!intake) return null;
+  const specEntries = Object.entries(intake.specialty_answers || {});
+  if (
+    !intake.symptom_duration &&
+    !intake.allergies &&
+    !intake.current_medications &&
+    !specEntries.length
+  ) {
+    return null;
+  }
+  return h("div", { class: "intake-box" },
+    h("div", { class: "box-label" }, "Pre-visit intake"),
+    intake.symptom_duration && h("div", { class: "vn-row" }, h("strong", {}, "Symptom duration: "), intake.symptom_duration),
+    intake.allergies && h("div", { class: "vn-row" }, h("strong", {}, "Allergies: "), intake.allergies),
+    intake.current_medications && h("div", { class: "vn-row" }, h("strong", {}, "Medications: "), intake.current_medications),
+    ...specEntries.map(([q, ans]) => h("div", { class: "vn-row" }, h("strong", {}, q + ": "), ans))
+  );
+}
+
+function renderVitalsBlock(vitals) {
+  if (!vitals) return null;
+  const chips = [];
+  if (vitals.blood_pressure) chips.push(h("span", { class: "vital-chip" }, h("strong", {}, "BP: "), vitals.blood_pressure + " mmHg"));
+  if (vitals.temperature != null && vitals.temperature !== "") chips.push(h("span", { class: "vital-chip" }, h("strong", {}, "Temp: "), vitals.temperature + " °F"));
+  if (vitals.pulse != null && vitals.pulse !== "") chips.push(h("span", { class: "vital-chip" }, h("strong", {}, "Pulse: "), vitals.pulse + " bpm"));
+  if (vitals.weight != null && vitals.weight !== "") chips.push(h("span", { class: "vital-chip" }, h("strong", {}, "Weight: "), vitals.weight + " kg"));
+  if (!chips.length) return null;
+
+  return h("div", { class: "vitals-box" },
+    h("div", { class: "box-label" },
+      "Check-in vitals",
+      vitals.recorded_by_name ? ` · recorded by ${vitals.recorded_by_name}` : ""
+    ),
+    h("div", { class: "vitals-grid" }, ...chips)
+  );
+}

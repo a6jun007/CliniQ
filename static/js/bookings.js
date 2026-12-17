@@ -71,7 +71,8 @@ async function initBookPage() {
   }
 
   const start = slotRes.data.start;
-  const doctor = qp.get("doctor"), specialty = qp.get("specialty");
+  const doctor = qp.get("doctor");
+  const specialty = qp.get("specialty") || slotRes.data.specialty_name;
   const clinic = qp.get("clinic"), city = qp.get("city"), fee = qp.get("fee");
 
   $("#book-summary").replaceChildren(
@@ -81,14 +82,53 @@ async function initBookPage() {
     fee && h("div", { class: "meta" }, `Consultation fee: ₹${Number(fee).toLocaleString("en-IN")}`)
   );
 
+  // Render specialty-specific questions if configured on the Specialty
+  const specBox = $("#specialty-intake-fields");
+  const questions = Array.isArray(slotRes.data.intake_questions) ? slotRes.data.intake_questions : [];
+  specBox.replaceChildren();
+  if (questions.length) {
+    specBox.append(h("div", { class: "spec-intake-title" }, `${specialty || "Specialty"} questions`));
+    questions.forEach((q, idx) => {
+      const id = `i-spec-${idx}`;
+      specBox.append(
+        h("div", { class: "field" },
+          h("label", { for: id }, q),
+          h("input", { id, maxlength: "300", "data-question": q, placeholder: "Optional answer" })
+        )
+      );
+    });
+  }
+
   $("#confirm-form").onsubmit = async e => {
     e.preventDefault();
     const okBtn = $("#confirm-ok");
     okBtn.disabled = true;
-    const { ok, status, data } = await api("/appointments/", {
-      method: "POST",
-      body: { slot: Number(slotId), reason: $("#c-reason").value.trim() },
+
+    const specialty_answers = {};
+    specBox.querySelectorAll("[data-question]").forEach(el => {
+      const ans = el.value.trim();
+      if (ans) specialty_answers[el.dataset.question] = ans;
     });
+
+    const intake = {
+      symptom_duration: $("#i-duration").value.trim(),
+      allergies: $("#i-allergies").value.trim(),
+      current_medications: $("#i-meds").value.trim(),
+      specialty_answers,
+    };
+    const hasIntake =
+      intake.symptom_duration ||
+      intake.allergies ||
+      intake.current_medications ||
+      Object.keys(specialty_answers).length > 0;
+
+    const body = {
+      slot: Number(slotId),
+      reason: $("#c-reason").value.trim(),
+      ...(hasIntake ? { intake } : {}),
+    };
+
+    const { ok, status, data } = await api("/appointments/", { method: "POST", body });
     okBtn.disabled = false;
     if (ok) {
       redirectWithToast("/appointments/", `Booked${doctor ? ": Dr. " + doctor : ""}, ${fmtDay(start)} at ${fmtTime(start)}.`);
